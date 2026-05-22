@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>MAS — Система рекомендаций</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+    h1, h2 { color: #38bdf8; }
+    .card { background: #1e293b; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #334155; padding: 0.5rem; text-align: left; }
+    th { background: #334155; }
+    .ok { color: #4ade80; }
+    .err { color: #f87171; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; }
+    input { padding: 0.4rem; border-radius: 4px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; }
+    pre { background: #0f172a; padding: 1rem; overflow: auto; border-radius: 4px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Система рекомендаций — панель мониторинга</h1>
+  <p>Оркестратор: <code>{{ orchestrator }}</code> | Jaeger: <a href="http://localhost:16686" style="color:#38bdf8">localhost:16686</a></p>
+
+  <div class="card">
+    <h2>Агенты</h2>
+    <table>
+      <tr><th>ID</th><th>Задача</th><th>Язык</th><th>Особенности</th></tr>
+      {% for a in agents.agents %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td>{{ a.task }}</td>
+        <td>{{ a.lang }}</td>
+        <td>{% if a.redis %}Redis state{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Статистика оркестратора</h2>
+    <p>Задач отправлено: {{ stats.orchestrator.tasks_sent }} |
+       завершено: {{ stats.orchestrator.tasks_completed }} |
+       pipeline: {{ stats.orchestrator.pipelines_run }} |
+       очередь: {{ stats.queue_length }} (порог масштабирования: {{ stats.scale_threshold }})</p>
+  </div>
+
+  <div class="card">
+    <h2>Запуск pipeline вручную</h2>
+    <form method="post" action="/run-pipeline">
+      <label>User ID: <input name="user_id" value="u1"></label>
+      <label style="margin-left:1rem">Preferences: <input name="preferences" value="tech,books"></label>
+      <button type="submit" style="margin-left:1rem">Запустить</button>
+    </form>
+  </div>
+
+  {% if pipeline_result %}
+  <div class="card">
+    <h2>Результат pipeline</h2>
+    <p class="{% if pipeline_result.success %}ok{% else %}err{% endif %}">
+      {% if pipeline_result.success %}Успешно{% else %}Ошибка{% endif %}
+    </p>
+    <pre>{{ pipeline_result | tojson(indent=2) }}</pre>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Последние результаты задач</h2>
+    <pre>{{ stats.recent_results | tojson(indent=2) }}</pre>
+  </div>
+</body>
+</html>
