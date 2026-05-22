@@ -1,0 +1,9 @@
+go 1.22
+
+use (
+	./pkg/mas
+	./agents/user-data-collector
+	./agents/similar-users-finder
+	./agents/recommendation-generator
+	./agents/relevance-evaluator
+)
