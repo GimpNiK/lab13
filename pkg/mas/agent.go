@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"log"
 	"os"
-	"time"
 
 	"github.com/nats-io/nats.go"
 	"go.opentelemetry.io/otel"
