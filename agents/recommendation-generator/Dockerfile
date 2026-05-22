@@ -3,7 +3,7 @@ WORKDIR /src
 COPY pkg/mas ./pkg/mas
 COPY agents/recommendation-generator ./agents/recommendation-generator
 WORKDIR /src/agents/recommendation-generator
-RUN go mod download && CGO_ENABLED=0 go build -o /agent .
+RUN go mod tidy && CGO_ENABLED=0 go build -o /agent .
 
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates

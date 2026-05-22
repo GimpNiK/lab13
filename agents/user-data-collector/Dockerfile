@@ -3,7 +3,7 @@ WORKDIR /src
 COPY pkg/mas ./pkg/mas
 COPY agents/user-data-collector ./agents/user-data-collector
 WORKDIR /src/agents/user-data-collector
-RUN go mod download && CGO_ENABLED=0 go build -o /agent .
+RUN go mod tidy && CGO_ENABLED=0 go build -o /agent .
 
 FROM alpine:3.20
 RUN apk add --no-cache ca-certificates
